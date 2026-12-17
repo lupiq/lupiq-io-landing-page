@@ -1,9 +1,8 @@
-# yaml-language-server: $schema=https://relwolf.lupiq.io/schema.json
 branch: main
 bump-minor-pre-major: true
 minor-types: [feat]
 patch-types: [fix, style, perf]
-cliff-config: cliff.toml
+release-emoji: true
 pre-commit-script: scripts/format-release.sh
 assignees: [nioe]
 reviewers: [nioe]
