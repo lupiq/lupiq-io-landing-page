@@ -1,6 +1,7 @@
 import {type Config} from 'prettier';
 
 const config: Config = {
+  printWidth: 120,
   arrowParens: 'avoid',
   bracketSpacing: false,
   bracketSameLine: false,

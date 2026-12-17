@@ -1,158 +1,124 @@
 ---
 import {getCollection, render} from 'astro:content';
-import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-
-const byOrder = <T extends {data: {order: number}}>(a: T, b: T) =>
-  a.data.order - b.data.order;
-const pillars = (await getCollection('pillars')).sort(byOrder);
-const services = (await getCollection('services')).sort(byOrder);
-const work = (await getCollection('work')).sort(byOrder);
-
-const pillarItems = await Promise.all(
-  pillars.map(async entry => ({entry, Content: (await render(entry)).Content})),
-);
-const serviceItems = await Promise.all(
-  services.map(async entry => ({
-    entry,
-    Content: (await render(entry)).Content,
-  })),
-);
-const workItems = await Promise.all(
-  work.map(async entry => ({entry, Content: (await render(entry)).Content})),
+import Glass from '../components/Glass.astro';
+import Demo from '../components/Demo.astro';
+import Posts from '../components/Posts.astro';
+import Base from '../layouts/Base.astro';
+import {linkAttributes, newTab} from '../links';
+import {posts} from '../posts';
+const tools = await Promise.all(
+  (await getCollection('work'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async entry => ({...entry, Content: (await render(entry)).Content})),
 );
 ---
 
 <Base
-  title="lupiq – Software manufacture for full-stack web development & agile coaching"
-  description="lupiq is a small software manufacture from Switzerland. We build great software and help teams become better – full-stack web development and agile coaching."
+  title="lupiq.io — Engineering playground"
+  description="Explore the open-source tools we build at lupiq. Try relwolf and see how commits become releases."
 >
   <Header />
-
-  <main>
-    <section class="hero">
-      <div class="wrap">
-        <p class="eyebrow">Software manufacture · Münsingen, Switzerland</p>
-        <h1>
-          Build great software.
-          <br />
-          Become a better team.
-        </h1>
-        <p class="lead">
-          Projects rarely stall for lack of ideas. They stall on complexity and
-          missing clarity. We're not a classic consultancy — we dive into the
-          code, work in your team and make decisions with consequence.
-        </p>
-        <p>
-          <a class="btn" href="#contact">
-            Let's talk
+  <main id="main">
+    <section class="opening">
+      <div class="stage">
+        <div class="film">
+          <video muted playsinline preload="none" aria-hidden="true"></video>
+          <div class="beats" aria-hidden="true">
+            {['Write a commit.', 'Review the release.', 'Ship it.'].map(line => (
+              <span>{line}</span>
+            ))}
+          </div>
+        </div>
+        <div class="wrap hero">
+          <div class="intro">
+            <small>Engineering playground</small>
+            <h1>
+              Tools we build.
+              <br />
+              <em>Code we share.</em>
+            </h1>
+            <p>
+              Open-source tools we use at lupiq. Try them here, explore the source, or take them into your own workflow.
+            </p>
+            <a class="pill primary" href="#our-work">
+              Explore the playground <span>↓</span>
+            </a>
+          </div>
+          <Glass />
+        </div>
+        <div class="wrap rail">
+          <a href="#our-work" aria-label="Scroll to the playground">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <path d="M12 3v18m-7-7 7 7 7-7" />
+            </svg>
           </a>
-        </p>
-      </div>
-    </section>
-
-    <section id="what-we-do" class="alt">
-      <div class="wrap">
-        <p class="eyebrow">What we do</p>
-        <h2>We don't manage problems. We build solutions.</h2>
-        <p class="lead">
-          Full-stack web development and agile coaching, from a small crew that
-          stays on board until the solution stands — and runs stable.
-        </p>
-        <div class="grid">
-          {pillarItems.map(({entry, Content}) => (
-            <article class="card">
-              <h3>{entry.data.title}</h3>
-              <Content />
-            </article>
-          ))}
         </div>
       </div>
     </section>
-
-    <section id="services">
-      <div class="wrap">
-        <p class="eyebrow">Craft, not buzzwords</p>
-        <h2>Our services</h2>
-        <div class="grid">
-          {serviceItems.map(({entry, Content}) => (
-            <article class="card">
-              <h3>{entry.data.title}</h3>
-              <Content />
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section id="our-work" class="alt">
-      <div class="wrap">
-        <p class="eyebrow">Our Work</p>
-        <h2>Things we've built (and open-sourced)</h2>
-        <div class="grid">
-          {workItems.map(({entry, Content}) => (
-            <article class="card">
-              <h3>{entry.data.title}</h3>
-              <p class="accent">{entry.data.tagline}</p>
-              <Content />
-              <p class="card-cta">
-                <a
-                  class="btn"
-                  href={entry.data.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {entry.data.cta} →
+    <section id="our-work" class="wrap" tabindex="-1">
+      {tools.map(({id, data, Content}) => (
+        <article class:list={['tool', {playground: id === 'relwolf'}]}>
+          <div class="overview">
+            <small>Open source / {data.title}</small>
+            <h2>{data.tagline}</h2>
+            <Content />
+            <div class="links">
+              <a class="pill primary" href={data.url} {...linkAttributes(data.url)}>
+                {data.cta} ↗
+              </a>
+              {data.secondary && (
+                <a href={data.secondary.url} {...linkAttributes(data.secondary.url)}>
+                  {data.secondary.label} ↗
                 </a>
-                {entry.data.secondary && (
-                  <a
-                    class="link"
-                    href={entry.data.secondary.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {entry.data.secondary.label} →
-                  </a>
-                )}
-              </p>
-            </article>
-          ))}
-        </div>
-      </div>
+              )}
+            </div>
+          </div>
+          {id === 'relwolf' && <Demo />}
+        </article>
+      ))}
     </section>
-
-    <section id="contact">
+    {posts.length > 0 && (
+      <section class="wrap notes">
+        <h2>
+          <a href="/blog/">Engineering blog ↗</a>
+        </h2>
+        <Posts limit={3} />
+      </section>
+    )}
+    <section class="closing">
       <div class="wrap">
-        <p class="eyebrow">Contact</p>
-        <h2>Let's talk code, processes or your strategy.</h2>
-        <p class="lead">
-          We know the speed of startups and the structures of large
-          organisations. Bring us your hairiest problem.
-        </p>
-        <p>
-          <a class="btn" href="mailto:hello@lupiq.com">
-            hello@lupiq.com
-          </a>
-          &nbsp;{' '}
-          <a href="https://lupiq.com" target="_blank" rel="noopener noreferrer">
-            Visit lupiq.com
-          </a>
-        </p>
+        <Glass />
+        <div>
+          <small>Behind the tools</small>
+          <h2>Built for our own repos.</h2>
+          <p>
+            We wrote relwolf to take the repetition out of releases. It even prepares the release of this site. The
+            version in the footer comes from the same pull request as the changelog.
+          </p>
+          <div class="links">
+            <a href="https://github.com/lupiq" {...newTab}>
+              Explore GitHub ↗
+            </a>
+            <a href="https://lupiq.com/en#contact" {...newTab}>
+              Contact us ↗
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
-
   <Footer />
+  <script>
+    import '../motion';
+  </script>
 </Base>
-
-<style>
-  .hero {
-    padding: 6rem 0 5rem;
-  }
-  @media (max-width: 40rem) {
-    .hero {
-      padding: 3rem 0 3rem;
-    }
-  }
-</style>

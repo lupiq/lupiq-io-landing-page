@@ -1,19 +1,12 @@
+# yaml-language-server: $schema=https://relwolf.lupiq.io/schema.json
 branch: main
-
-# Content and dependency updates (Renovate uses `build`) are published and therefore trigger a patch release
-patch-types: [fix, build, refactor, style, perf]
-
-release-emoji: true
-
-# Runs Prettier over the generated changelog before the release commit
-pre-commit-script: scripts/format.sh
-
-assignees:
-  - nioe
-
-reviewers:
-  - nioe
-
+bump-minor-pre-major: true
+minor-types: [feat]
+patch-types: [fix, style, perf]
+cliff-config: cliff.toml
+pre-commit-script: scripts/format-release.sh
+assignees: [nioe]
+reviewers: [nioe]
 packages:
   '.':
     updaters:

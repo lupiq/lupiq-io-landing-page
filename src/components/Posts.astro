@@ -1,0 +1,14 @@
+---
+import {posts} from '../posts';
+const {limit} = Astro.props;
+---
+
+{posts.slice(0, limit).map(({data, id}) => (
+  <a class="post" href={'/blog/' + id + '/'}>
+    <small>
+      {data.date.toISOString().slice(0, 10)} · {data.tags.join(' / ')}
+    </small>
+    <h3>{data.title} ↗</h3>
+    <p>{data.description}</p>
+  </a>
+))}

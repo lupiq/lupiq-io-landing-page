@@ -15,7 +15,7 @@ const {Content} = await render(page);
 
 <Base title={`${page.data.title} – lupiq`} description={page.data.description}>
   <Header />
-  <main>
+  <main id="main">
     <article class="wrap prose">
       <h1>{page.data.title}</h1>
       <Content />

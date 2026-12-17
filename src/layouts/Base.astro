@@ -1,9 +1,12 @@
 ---
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource/questrial/latin-400.css';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description: string;
+  article?: boolean;
 }
 
 const {title, description} = Astro.props;
@@ -23,11 +26,7 @@ const jsonLd = {
     'addressLocality': 'Münsingen',
     'addressCountry': 'CH',
   },
-  'sameAs': [
-    'https://lupiq.io',
-    'https://github.com/lupiq',
-    'https://relwolf.lupiq.io',
-  ],
+  'sameAs': ['https://lupiq.io', 'https://github.com/lupiq', 'https://relwolf.lupiq.io'],
 };
 ---
 
@@ -36,18 +35,28 @@ const jsonLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('lupiq-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {
+        /* Storage unavailable */
+      }
+    </script>
+    <link rel="icon" type="image/png" sizes="144x144" href="/favicon.png" />
+    <meta property="og:image" content={new URL('/media/share.jpg', Astro.site).href} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={Astro.props.article ? 'article' : 'website'} />
     <meta property="og:site_name" content="lupiq" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>

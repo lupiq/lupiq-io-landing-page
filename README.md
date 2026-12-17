@@ -1,43 +1,21 @@
-<p align="center">
-  <img src="public/lupiq_logo_colored.svg" alt="lupiq" width="200" />
-</p>
+# lupiq.io
 
-# lupiq-io-landing-page
+English engineering playground. Static Astro on GitHub Pages. Use Node 26.15.0 and pnpm 12.29.0.
 
-Landing page of [lupiq GmbH](https://lupiq.com), served at [lupiq.io](https://lupiq.io). A static [Astro](https://astro.build) site whose content is maintained in Markdown.
+Run `pnpm install` then `pnpm dev`. Run `pnpm build` before `pnpm preview` or `pnpm test:e2e`.
+Install browser dependencies with `pnpm exec playwright install chrome firefox webkit`.
 
-## Development
+## Editing
 
-Requires Node.js (version in `.node-version`) and [pnpm](https://pnpm.io).
+- Add a Markdown file under `src/content/work/` following relwolf.md. Order controls position. Only relwolf mounts the local simulation.
+- Copy `src/content/blog/example.md` to a unique kebab-case filename, set title, description, date (UTC), optional updated date, author, tags and cover path. Set draft to false to publish. Future dates become eligible on the next build after that date. The first visible post enables the blog index, navigation and homepage previews.
+- Legal Markdown lives in `src/content/legal/`. Keep the privacy statement consistent with hosting and local theme storage.
+- Media is served locally. The glass brackets come from lupiq.com’s playground. Higgsfield Nano Banana 3 generated the pipeline still, then HappyWan animated it for five seconds at 1080p. Keep H.264 encodes seekable with short keyframe intervals and a matching WebP fallback.
 
-```sh
-pnpm install
-pnpm dev       # dev server at http://localhost:4321
-pnpm check     # type check
-pnpm format    # format everything with Prettier (also run on staged files by a pre-commit hook)
-pnpm build     # static build into dist/
-pnpm preview   # serve the build
-```
+## Checks and releases
 
-## Content
+Run `pnpm check:version`, `pnpm format:check`, `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm build` and `pnpm test:e2e`. Husky formats staged files, lints the workspace and checks Conventional Commits with sentence-case subjects and camelCase or UPPERCASE scopes.
 
-Content lives in `src/content/` as Markdown with frontmatter; `order` controls the display order.
+Squash with a title such as `feat(playground): Add release simulator`. On main, relwolf uses RELWOLF_APP_CLIENT_ID and RELWOLF_APP_PRIVATE_KEY to open the release PR. Features bump minor, fixes, style and performance bump patch, breaking changes bump major. Dependency and refactoring changes wait. Merge the release PR to tag the synchronized package and footer versions. Use the Release workflow’s release-as input for overrides.
 
-| Folder      | Used for                                                                          |
-| ----------- | --------------------------------------------------------------------------------- |
-| `pillars/`  | The three pillars in "What we do"                                                 |
-| `services/` | Service cards                                                                     |
-| `work/`     | "Our Work" cards (`title`, `tagline`, `url`, optional `cta` and `secondary` link) |
-| `legal/`    | Imprint and privacy policy, rendered at `/imprint/` and `/privacy/`               |
-
-Hero and contact texts are part of `src/pages/index.astro`. Brand colors are CSS variables in `src/styles/global.css`.
-
-The privacy policy names the hosting provider; update it if the hosting changes.
-
-## Releases and deployment
-
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org/) with a sentence-case subject; this is enforced by a Husky `commit-msg` hook (commitlint).
-- [relwolf](https://relwolf.lupiq.io) opens a release pull request (`.github/workflows/release.yml`, config in `relwolf.yaml` and `cliff.toml`). It bumps the version in `package.json` and `src/app-version.ts` (shown in the footer). The workflow needs the variable `RELWOLF_APP_CLIENT_ID` and the secret `RELWOLF_APP_PRIVATE_KEY` of a GitHub App.
-- `.github/workflows/deploy.yml` builds every push. Only stable release tags (`v*.*.*`) are published to GitHub Pages; the `github-pages` environment must allow that tag pattern.
-- [Renovate](https://docs.renovatebot.com/) (`renovate.json`) groups all minor and patch updates into one pull request that is merged automatically once the build is green; major updates are grouped separately and need a manual review.
-- Pages source: Settings → Pages → _GitHub Actions_, custom domain `lupiq.io`.
+Stable tags in main history and manual deployment runs publish the checked dist artifact. Configure GitHub Pages for Actions and lupiq.io. Keep the CNAME, robots, sitemap and canonical URLs.

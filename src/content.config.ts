@@ -14,22 +14,19 @@ const work = defineCollection({
   }),
 });
 
-const services = defineCollection({
-  loader: glob({pattern: '**/*.md', base: './src/content/services'}),
+const blog = defineCollection({
+  loader: glob({pattern: '*.md', base: './src/content/blog'}),
   schema: z.object({
     title: z.string(),
-    order: z.number(),
+    description: z.string(),
+    date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    author: z.string().default('lupiq'),
+    tags: z.array(z.string()).default([]),
+    cover: z.string().optional(),
+    draft: z.boolean().default(false),
   }),
 });
-
-const pillars = defineCollection({
-  loader: glob({pattern: '**/*.md', base: './src/content/pillars'}),
-  schema: z.object({
-    title: z.string(),
-    order: z.number(),
-  }),
-});
-
 const legal = defineCollection({
   loader: glob({pattern: '**/*.md', base: './src/content/legal'}),
   schema: z.object({
@@ -38,4 +35,4 @@ const legal = defineCollection({
   }),
 });
 
-export const collections = {work, services, pillars, legal};
+export const collections = {work, blog, legal};

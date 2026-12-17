@@ -3,9 +3,9 @@
   "version": "1.0.2",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.18.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": "v26.13.0"
+    "node": ">=26.13.0 <27"
   },
   "scripts": {
     "dev": "astro dev",
@@ -14,22 +14,59 @@
     "check": "astro check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky || true"
+    "prepare": "husky",
+    "lint": "eslint .",
+    "test:e2e": "playwright test --workers=3",
+    "check:version": "node scripts/check-version.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.4.7",
     "@astrojs/sitemap": "3.7.4",
-    "astro": "7.4.7"
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource/questrial": "^5.3.1",
+    "astro": "7.4.7",
+    "gsap": "^3.15.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.4",
-    "@commitlint/types": "21.2.3",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint/js": "10",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "latest",
+    "eslint-plugin-jsx-a11y": "latest",
     "husky": "9.1.7",
-    "lint-staged": "17.6.0",
-    "prettier": "3.9.10",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-organize-imports": "4.3.0",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "typescript-eslint": "latest"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ],
+    "rules": {
+      "subject-case": [
+        2,
+        "always",
+        "sentence-case"
+      ],
+      "scope-case": [
+        2,
+        "always",
+        [
+          "camel-case",
+          "upper-case"
+        ]
+      ]
+    }
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
   }
 }

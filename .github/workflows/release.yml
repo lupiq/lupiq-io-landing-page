@@ -1,47 +1,49 @@
 name: Release
-
-# relwolf opens/updates a release pull request and, once that is merged, tags the commit and creates the GitHub release.
-#
-# The token is created from a GitHub App (variable RELWOLF_APP_CLIENT_ID, secret RELWOLF_APP_PRIVATE_KEY), so the
-# release pull requests are not authored by a maintainer.
-# Required app permissions: contents: write, pull requests: write, issues: write (labels and assignees).
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
       release-as:
-        description: 'Force the next version, e.g. 1.0.0 ("auto" removes a request)'
+        description: 'Next stable version on main (e.g. 1.0.0). Use auto to clear an override or leave blank to keep it.'
+        type: string
         required: false
         default: ''
-
-concurrency:
-  group: release
-  cancel-in-progress: false
 
 permissions:
   contents: read
 
+concurrency:
+  group: relwolf-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
     steps:
+      - name: Validate the stable version override
+        if: inputs.release-as != ''
+        env:
+          RELEASE_AS: ${{ inputs.release-as }}
+        run: |
+          if [[ "$RELEASE_AS" != auto && ! "$RELEASE_AS" =~ ^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Enter a stable version such as 1.0.0 or v1.0.0, or use auto."
+            exit 1
+          fi
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6.1.1
-      - uses: actions/setup-node@v7.1.0
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-      - uses: actions/create-github-app-token@v3.3.0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Install the release formatter
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/create-github-app-token@v3.4.0
         id: app-token
         with:
           client-id: ${{ vars.RELWOLF_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELWOLF_APP_PRIVATE_KEY }}
-      - uses: lupiq/relwolf@v0.9.0
+      - uses: lupiq/relwolf@v0
         with:
           token: ${{ steps.app-token.outputs.token }}
           release-as: ${{ inputs.release-as }}

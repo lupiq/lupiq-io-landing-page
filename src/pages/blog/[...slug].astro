@@ -1,0 +1,49 @@
+---
+import {render, type CollectionEntry} from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Posts from '../../components/Posts.astro';
+import {posts} from '../../posts';
+export function getStaticPaths() {
+  return posts.length
+    ? [{params: {slug: undefined}, props: {}}, ...posts.map(post => ({params: {slug: post.id}, props: {post}}))]
+    : [];
+}
+interface Props {
+  post?: CollectionEntry<'blog'>;
+}
+const {post} = Astro.props;
+const Content = post ? (await render(post)).Content : null;
+const data = post?.data;
+---
+
+<Base
+  title={(data?.title ?? 'Engineering blog') + ' – lupiq'}
+  description={data?.description ?? 'Engineering notes from lupiq.'}
+  article={!!post}
+>
+  <Header />
+  <main id="main" class="wrap prose">
+    {data && Content ? (
+      <article>
+        <a href="/blog/">← All posts</a>
+        <h1>{data.title}</h1>
+        <p>
+          {data.author} · {data.date.toISOString().slice(0, 10)} ·{' '}
+          {Math.max(1, Math.ceil((post?.body ?? '').split(/\s+/).length / 220))} min read
+        </p>
+        <small>{data.tags.join(' / ')}</small>
+        {data.updated && <p>Updated {data.updated.toISOString().slice(0, 10)}</p>}
+        {data.cover && <img src={data.cover} alt="" />}
+        <Content />
+      </article>
+    ) : (
+      <>
+        <h1>Engineering blog</h1>
+        <Posts />
+      </>
+    )}
+  </main>
+  <Footer />
+</Base>

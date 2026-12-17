@@ -1,0 +1,457 @@
+---
+const examples = [
+  {type: 'fix:', message: 'fix: Handle empty searches'},
+  {type: 'feat:', message: 'feat(search): Filter results by date'},
+  {type: 'feat!:', message: 'feat(api)!: Remove the old search endpoint'},
+  {type: 'docs:', message: 'docs: Explain search filters'},
+];
+---
+
+<section class="demo" id="demo" aria-label="Try relwolf" hidden>
+  <form novalidate>
+    <div class="demo-heading">
+      <label for="message">Commit message</label>
+      <button id="reset" type="button">
+        Reset ↺
+      </button>
+    </div>
+    <p id="instructions">
+      Start with <code>fix:</code> for a bug fix or <code>feat:</code> for a feature. Add optional details on a new
+      line.
+    </p>
+    <textarea
+      id="message"
+      rows="3"
+      maxlength="1000"
+      required
+      spellcheck="false"
+      aria-describedby="instructions error"
+      placeholder="Write a commit or choose an example below"
+    >{examples[0].message}</textarea>
+    <p id="error" role="alert"></p>
+    <div class="examples">
+      Examples
+      {examples.map(({type, message}) => (
+        <button type="button" data-message={message} title={message}>
+          <code>{type}</code>
+        </button>
+      ))}
+    </div>
+    <div class="actions">
+      <button class="pill primary" type="submit">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12h5m10 0h5" />
+          <circle cx="12" cy="12" r="5" />
+        </svg>
+        Commit to main
+      </button>
+      <span>Local demo</span>
+    </div>
+  </form>
+  <section class="review" aria-labelledby="request-title">
+    <div class="demo-heading">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="6" cy="5" r="2.5" />
+        <circle cx="6" cy="19" r="2.5" />
+        <circle cx="18" cy="19" r="2.5" />
+        <path d="M6 8v8m12 0v-5a6 6 0 0 0-6-6m3-3-3 3 3 3" />
+      </svg>
+      <h3 id="request-title" tabindex="-1">
+        Release merge request
+      </h3>
+      <span id="state"></span>
+    </div>
+    <div role="status" aria-atomic="true">
+      <div class="versions">
+        <span id="base"></span>
+        <strong id="version"></strong>
+      </div>
+      <p id="reason"></p>
+    </div>
+    <ol id="changes"></ol>
+    <div id="changelog" hidden></div>
+    <button id="merge" type="button" class="pill" disabled>
+      Merge &amp; view changelog
+    </button>
+  </section>
+</section>
+<noscript>
+  <p>
+    For example, <code>fix: Handle empty searches</code> opens a release request for v1.2.4. Add{' '}
+    <code>feat: Filter results by date</code> and it becomes v1.3.0. Merging publishes both changes together.
+  </p>
+</noscript>
+
+<script>
+  import {changelog, parseCommit, preview, type Commit} from '../release';
+  const demo = document.querySelector<HTMLElement>('.demo')!;
+  const form = demo.querySelector('form')!;
+  const message = form.querySelector('textarea')!;
+  const error = form.querySelector('#error')!;
+  const state = demo.querySelector('#state')!;
+  const title = demo.querySelector<HTMLElement>('#request-title')!;
+  const base = demo.querySelector('#base')!;
+  const version = demo.querySelector('#version')!;
+  const reason = demo.querySelector('#reason')!;
+  const changes = demo.querySelector('#changes')!;
+  const reviewPanel = demo.querySelector<HTMLElement>('.review')!;
+  const notes = demo.querySelector<HTMLElement>('#changelog')!;
+  const merge = demo.querySelector<HTMLButtonElement>('#merge')!;
+
+  const initial = '1.2.3';
+  let released = initial;
+  let request = 1;
+  const commits: Commit[] = [];
+
+  function review() {
+    const next = preview(released, commits);
+    notes.hidden = true;
+    title.textContent = 'Release merge request';
+    state.textContent = next ? `Open !${request}` : 'Waiting';
+    base.textContent = next ? `v${released} →` : 'Last release';
+    version.textContent = `v${next?.version ?? released}`;
+    const count = commits.length;
+    const summary = count === 1 ? '1 commit' : `${count} commits`;
+    reason.textContent = next
+      ? `${summary} · ${next.reason}`
+      : count
+        ? `${summary} waiting. A fix, feature or breaking change will open a request for all pending commits.`
+        : 'Commit the example fix, then try the feature example. Watch the same request update after each commit.';
+    merge.hidden = false;
+    merge.disabled = !next;
+  }
+
+  function clearError() {
+    message.removeAttribute('aria-invalid');
+    error.textContent = '';
+  }
+
+  message.addEventListener('input', clearError);
+  form.querySelectorAll<HTMLButtonElement>('[data-message]').forEach(button => {
+    button.onclick = () => {
+      clearError();
+      message.value = button.dataset.message!;
+      message.focus();
+      message.setSelectionRange(message.value.indexOf(': ') + 2, message.value.length);
+    };
+  });
+
+  form.onsubmit = event => {
+    event.preventDefault();
+    const commit = parseCommit(message.value);
+    if (!commit) {
+      error.textContent =
+        'Use a type, a colon, a space and a short description, for example “fix: Handle empty searches”.';
+      message.setAttribute('aria-invalid', 'true');
+      message.focus();
+      return;
+    }
+    commits.push(commit);
+    const item = document.createElement('li');
+    item.textContent = commit.subject;
+    changes.prepend(item);
+    changes.scrollTop = 0;
+    review();
+    message.value = '';
+    if (matchMedia('(max-width: 840px)').matches) {
+      title.focus({preventScroll: true});
+      reviewPanel.scrollIntoView({block: 'nearest'});
+    } else {
+      message.focus({preventScroll: true});
+    }
+  };
+
+  merge.onclick = () => {
+    const next = preview(released, commits);
+    if (!next) return;
+    notes.replaceChildren();
+    for (const [section, entries] of changelog(commits)) {
+      const heading = document.createElement('h4');
+      heading.textContent = section;
+      const list = document.createElement('ul');
+      for (const entry of entries) {
+        const item = document.createElement('li');
+        item.textContent = entry.scope ? `${entry.scope}: ${entry.description}` : entry.description;
+        if (entry.body) {
+          const detail = document.createElement('p');
+          detail.textContent = entry.body;
+          item.append(detail);
+        }
+        list.append(item);
+      }
+      notes.append(heading, list);
+    }
+    released = next.version;
+    title.textContent = 'Changelog';
+    state.textContent = `Merged !${request}`;
+    base.textContent = 'Published';
+    reason.textContent = `The next commit starts a new release from v${released}.`;
+    commits.length = 0;
+    request++;
+    changes.replaceChildren();
+    merge.hidden = true;
+    notes.hidden = false;
+    title.focus({preventScroll: true});
+    reviewPanel.scrollIntoView({block: 'nearest'});
+  };
+
+  form.querySelector<HTMLButtonElement>('#reset')!.onclick = () => {
+    released = initial;
+    request = 1;
+    commits.length = 0;
+    changes.replaceChildren();
+    notes.replaceChildren();
+    message.value = message.defaultValue;
+    clearError();
+    review();
+    message.focus();
+  };
+  review();
+  demo.hidden = false;
+</script>
+
+<style>
+  .demo {
+    --border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 1.45rem;
+    padding: 0.5rem;
+    font-size: 0.92rem;
+    overflow-wrap: anywhere;
+    scroll-margin-top: 1rem;
+  }
+  .demo:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  form,
+  .review {
+    padding: clamp(1.15rem, 2.5vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .review {
+    background: var(--paper);
+    border-radius: 1rem;
+  }
+  form {
+    align-self: start;
+  }
+  .demo-heading,
+  .actions,
+  .versions,
+  .examples {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+  }
+  .demo-heading {
+    min-height: 2rem;
+  }
+  label,
+  h3 {
+    font:
+      650 1.08rem/1.22 'Hanken Grotesk Variable',
+      sans-serif;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .demo-heading svg,
+  #reset {
+    color: var(--accent);
+  }
+  #reset,
+  #state {
+    margin-left: auto;
+  }
+  #reset {
+    font-size: 0.85rem;
+    font-weight: 600;
+    min-height: 2rem;
+  }
+  #reset:hover {
+    text-decoration: underline;
+  }
+  #state {
+    flex: none;
+    border-radius: 2rem;
+    font-size: 0.74rem;
+    font-weight: 650;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    padding: 0.24rem 0.64rem;
+  }
+  textarea {
+    width: 100%;
+    border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+    border-radius: 0.65rem;
+    padding: 0.85rem 1rem;
+    resize: vertical;
+    min-height: 4.75rem;
+    background: var(--paper);
+    color: var(--text);
+    font:
+      max(16px, 0.86rem)/1.48 ui-monospace,
+      monospace;
+  }
+  textarea::placeholder {
+    color: var(--sub);
+  }
+  #error:empty,
+  #changes:empty {
+    display: none;
+  }
+  #error {
+    color: light-dark(#a32c3c, #ff9ca8);
+    font-weight: 550;
+  }
+  .examples,
+  .actions {
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: var(--sub);
+  }
+  .examples button {
+    padding: 0.3rem 0.52rem;
+    border: var(--border);
+    border-radius: 0.4rem;
+    min-height: 2rem;
+    background: var(--paper);
+  }
+  .examples button:hover {
+    border-color: var(--accent);
+  }
+  .actions {
+    gap: 1rem;
+  }
+  .actions,
+  #merge {
+    margin-top: auto;
+  }
+  .pill {
+    gap: 0.6rem;
+    font-size: 0.92rem;
+  }
+  .primary:hover {
+    background: var(--text);
+  }
+  #merge[hidden] {
+    display: none;
+  }
+  #merge {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+  #merge:enabled:hover {
+    color: var(--paper);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .versions {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.8rem;
+    color: var(--sub);
+    margin-bottom: 0.65rem;
+  }
+  #version {
+    color: var(--text);
+    font:
+      400 clamp(36px, 3.25vw, 64px)/1.1 Questrial,
+      sans-serif;
+    letter-spacing: -0.05em;
+  }
+  #changes {
+    width: 100%;
+    font:
+      0.84rem/1.5 ui-monospace,
+      monospace;
+    max-height: 8.5rem;
+    overflow: auto;
+    margin: 0;
+    list-style: none;
+    padding: 0;
+  }
+  #changes :global(li) {
+    border-top: var(--border);
+    padding: 0.52rem 0;
+  }
+  #changes :global(li:first-child) {
+    color: var(--accent);
+  }
+  #changelog {
+    width: 100%;
+    border-top: var(--border);
+  }
+  #changelog :global(h4) {
+    margin: 0.8rem 0 0.35rem;
+    color: var(--accent);
+  }
+  #changelog :global(ul) {
+    margin: 0;
+  }
+  #changelog :global(p) {
+    white-space: pre-line;
+    font-size: 0.87rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #changes :global(li:first-child),
+    #changelog:not([hidden]) {
+      animation: appear 0.25s ease-out;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+  }
+  @media (max-width: 840px) {
+    .demo:not([hidden]) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    form,
+    .review {
+      gap: 0.8rem;
+    }
+  }
+  @media (max-width: 460px) {
+    .demo {
+      margin-inline: -3vw;
+    }
+    form,
+    .review {
+      padding: 1rem;
+    }
+    .examples {
+      gap: 0.32rem;
+    }
+    .examples button {
+      padding: 0.22rem 0.37rem;
+    }
+    .demo-heading svg {
+      display: none;
+    }
+    .actions {
+      gap: 0.55rem;
+    }
+    label,
+    h3 {
+      font-size: 1rem;
+    }
+  }
+</style>

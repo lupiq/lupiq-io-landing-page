@@ -5,3 +5,5 @@ dist
 .DS_Store
 .idea
 *.iml
+test-results/
+playwright-report/

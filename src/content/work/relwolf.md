@@ -1,12 +1,12 @@
 ---
 title: relwolf
-tagline: The release bot that does the boring parts.
+tagline: Make release day boring.
 url: https://relwolf.lupiq.io
 cta: Read the docs
 secondary:
-  label: View on GitHub
+  label: GitHub
   url: https://github.com/lupiq/relwolf
 order: 1
 ---
 
-An open-source release bot for GitLab and GitHub. It turns Conventional Commits into SemVer versions, changelogs and release merge requests — so release day stays boring.
+relwolf turns Conventional Commits into a release merge request on GitHub, GitLab, Gitea or Forgejo. Review the changes, then merge to publish the release.
