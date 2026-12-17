@@ -1,3 +1,11 @@
+# Changelog
+
+## [1.1.0](https://github.com/lupiq/lupiq-io-landing-page/compare/v1.0.2...v1.1.0) (2026-12-17)
+
+### 🚀 Features
+
+- Redesign the engineering playground and add an interactive release simulator ([839f673](https://github.com/lupiq/lupiq-io-landing-page/commit/839f6736e3edb6f33c0b5e10a6d1572aa7ef568f))
+
 ## [1.0.2](https://github.com/lupiq/lupiq-io-landing-page/compare/v1.0.1...v1.0.2) - 2026-11-08
 
 ### 🐛 Bug Fixes
