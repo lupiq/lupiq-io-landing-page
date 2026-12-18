@@ -177,6 +177,9 @@ nav {
   font-weight: 600;
   min-height: 44px;
 }
+.pill:has(> svg) {
+  gap: 0.4em;
+}
 .primary {
   background: var(--mint);
   color: var(--ink);

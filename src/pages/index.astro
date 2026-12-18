@@ -1,4 +1,5 @@
 ---
+import LinkArrow from '../components/LinkArrow.astro';
 import {getCollection, render} from 'astro:content';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -74,11 +75,11 @@ const tools = await Promise.all(
             <Content />
             <div class="links">
               <a class="pill primary" href={data.url} {...linkAttributes(data.url)}>
-                {data.cta} ↗
+                {data.cta} <LinkArrow />
               </a>
               {data.secondary && (
                 <a href={data.secondary.url} {...linkAttributes(data.secondary.url)}>
-                  {data.secondary.label} ↗
+                  {data.secondary.label} <LinkArrow />
                 </a>
               )}
             </div>
@@ -90,7 +91,9 @@ const tools = await Promise.all(
     {posts.length > 0 && (
       <section class="wrap notes">
         <h2>
-          <a href="/blog/">Engineering blog ↗</a>
+          <a href="/blog/">
+            Engineering blog <LinkArrow />
+          </a>
         </h2>
         <Posts limit={3} />
       </section>
@@ -107,10 +110,10 @@ const tools = await Promise.all(
           </p>
           <div class="links">
             <a href="https://github.com/lupiq" {...newTab}>
-              Explore GitHub ↗
+              Explore GitHub <LinkArrow />
             </a>
             <a href="https://lupiq.com/en#contact" {...newTab}>
-              Contact us ↗
+              Contact us <LinkArrow />
             </a>
           </div>
         </div>

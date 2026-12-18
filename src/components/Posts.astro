@@ -1,4 +1,5 @@
 ---
+import LinkArrow from './LinkArrow.astro';
 import {posts} from '../posts';
 const {limit} = Astro.props;
 ---
@@ -8,7 +9,9 @@ const {limit} = Astro.props;
     <small>
       {data.date.toISOString().slice(0, 10)} · {data.tags.join(' / ')}
     </small>
-    <h3>{data.title} ↗</h3>
+    <h3>
+      {data.title} <LinkArrow />
+    </h3>
     <p>{data.description}</p>
   </a>
 ))}

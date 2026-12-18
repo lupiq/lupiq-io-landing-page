@@ -82,6 +82,9 @@ test('system theme and saved preference', async ({page}) => {
 test('static links', async ({browser}) => {
   const page = await browser.newPage({javaScriptEnabled: false, baseURL: 'http://127.0.0.1:4338'});
   await page.goto('/');
+  await expect(page.locator('a').filter({hasText: '↗'})).toHaveCount(0);
+  const github = page.locator('nav').getByRole('link', {name: 'GitHub', exact: true});
+  await expect(github.locator('svg[aria-hidden="true"]')).toBeVisible();
   await expect(page.locator('a[href="https://relwolf.lupiq.io"]')).toBeVisible();
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://lupiq.io/');
   await expect(page.getByRole('link', {name: /Contact us/})).toHaveAttribute('href', 'https://lupiq.com/en#contact');

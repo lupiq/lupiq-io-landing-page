@@ -1,4 +1,5 @@
 ---
+import LinkArrow from './LinkArrow.astro';
 import Logo from './Logo.astro';
 import {newTab} from '../links';
 import {posts} from '../posts';
@@ -16,7 +17,7 @@ import {posts} from '../posts';
       <a href="/#our-work">Tools</a>
       {posts.length > 0 && <a href="/blog/">Blog</a>}
       <a href="https://github.com/lupiq" {...newTab}>
-        GitHub ↗
+        GitHub <LinkArrow />
       </a>
     </nav>
     <button id="theme" hidden aria-label="Switch to dark mode">
@@ -37,7 +38,7 @@ import {posts} from '../posts';
       </svg>
     </button>
     <a class="pill company" href="https://lupiq.com" {...newTab}>
-      lupiq.com ↗
+      lupiq.com <LinkArrow />
     </a>
   </div>
 </header>
