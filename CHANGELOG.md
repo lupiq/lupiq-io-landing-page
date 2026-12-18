@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.1](https://github.com/lupiq/lupiq-io-landing-page/compare/v1.1.0...v1.1.1) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+- Use actual icon for external links instead of unicode character ([cab1fc7](https://github.com/lupiq/lupiq-io-landing-page/commit/cab1fc7b2d6f26767a6605a0924382b72e41d10a))
+
+### 💅 Styles
+
+- Use Phosphor icons throughout the page ([2e7c52b](https://github.com/lupiq/lupiq-io-landing-page/commit/2e7c52b5e9672b6b6f299db1247320cb33e7aedc))
+
 ## [1.1.0](https://github.com/lupiq/lupiq-io-landing-page/compare/v1.0.2...v1.1.0) (2026-12-17)
 
 ### 🚀 Features
