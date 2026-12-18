@@ -1,4 +1,5 @@
 ---
+import ArrowDown from '@phosphor-icons/core/bold/arrow-down-bold.svg';
 import LinkArrow from '../components/LinkArrow.astro';
 import {getCollection, render} from 'astro:content';
 import Header from '../components/Header.astro';
@@ -44,25 +45,10 @@ const tools = await Promise.all(
               Open-source tools we use at lupiq. Try them here, explore the source, or take them into your own workflow.
             </p>
             <a class="pill primary" href="#our-work">
-              Explore the playground <span>↓</span>
+              Explore the playground <ArrowDown width="1em" height="1em" aria-hidden="true" />
             </a>
           </div>
           <Glass />
-        </div>
-        <div class="wrap rail">
-          <a href="#our-work" aria-label="Scroll to the playground">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              aria-hidden="true"
-            >
-              <path d="M12 3v18m-7-7 7 7 7-7" />
-            </svg>
-          </a>
         </div>
       </div>
     </section>

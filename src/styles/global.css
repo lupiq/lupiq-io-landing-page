@@ -128,8 +128,7 @@ header:has(+ main .opening):not(.solid) {
 .bar,
 nav,
 .links,
-.pill,
-.rail {
+.pill {
   display: flex;
   align-items: center;
   gap: clamp(16px, 2.4vw, 48px);
@@ -150,7 +149,7 @@ nav {
   width: 44px;
   height: 44px;
 }
-#theme svg {
+:where(#theme) svg {
   display: block;
   margin: auto;
 }
@@ -256,24 +255,6 @@ em {
 }
 .right {
   clip-path: polygon(71.1% 0, 100% 0, 100% 100%, 46.1% 100%);
-}
-.rail {
-  position: absolute;
-  bottom: 3vh;
-  inset-inline: 0;
-}
-.rail a {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--mint);
-}
-.rail::after {
-  content: '';
-  height: 1px;
-  flex: 1;
-  background: #ffffff30;
 }
 .film,
 .beats,
@@ -456,9 +437,6 @@ pre {
   }
   .intro p {
     margin: 0 auto 1.35rem;
-  }
-  .rail {
-    bottom: 1vh;
   }
   .closing .glass {
     width: 50%;

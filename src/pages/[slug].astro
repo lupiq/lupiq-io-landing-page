@@ -1,6 +1,7 @@
 ---
 import {getCollection, render} from 'astro:content';
 import Base from '../layouts/Base.astro';
+import BackLink from '../components/BackLink.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -20,7 +21,7 @@ const {Content} = await render(page);
       <h1>{page.data.title}</h1>
       <Content />
       <p>
-        <a href="/">← Back to home</a>
+        <BackLink href="/">Back to home</BackLink>
       </p>
     </article>
   </main>

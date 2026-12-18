@@ -13,9 +13,12 @@ test('playground', async ({page}) => {
   const message = page.getByLabel('Commit message');
   const merge = page.getByRole('button', {name: 'Merge & view changelog'});
   const version = page.locator('#version');
+  const comparison = page.locator('#comparison svg');
+  await expect(comparison).toBeHidden();
   await expect(merge).toBeDisabled();
   await expect(version).toHaveText('v1.2.3');
   await commit.click();
+  await expect(comparison).toBeVisible();
   await expect(version).toHaveText('v1.2.4');
   await expect(page.locator('#state')).toHaveText('Open !1');
   await message.fill('feat(api): Add search filters\n\nSearch by author.');
@@ -25,6 +28,7 @@ test('playground', async ({page}) => {
   await expect(version).toHaveText('v1.3.0');
   await expect(page.locator('#changes li')).toHaveCount(2);
   await merge.click();
+  await expect(comparison).toBeHidden();
   await expect(merge).toBeHidden();
   await expect(page.locator('#state')).toContainText('Merged !1');
   await expect(page.locator('#changelog h4')).toHaveText(['Features', 'Bug fixes']);
@@ -36,7 +40,8 @@ test('playground', async ({page}) => {
   await expect(version).toHaveText('v1.3.1');
   await expect(page.locator('#state')).toHaveText('Open !2');
   await expect(page.locator('#changes li')).toHaveCount(1);
-  await page.locator('#reset').click();
+  await page.getByRole('button', {name: 'Reset', exact: true}).click();
+  await expect(comparison).toBeHidden();
   await expect(version).toHaveText('v1.2.3');
   await expect(merge).toBeDisabled();
   await expect(message).toHaveValue('fix: Handle empty searches');
@@ -69,8 +74,12 @@ test('system theme and saved preference', async ({page}) => {
   await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
   await page.goto('/');
   await expect(page.locator('#theme')).toHaveAccessibleName('Switch to light mode');
+  await expect(page.locator('#theme .sun')).toBeVisible();
+  await expect(page.locator('#theme .moon')).toBeHidden();
   await page.emulateMedia({colorScheme: 'light'});
   await expect(page.locator('#theme')).toHaveAccessibleName('Switch to dark mode');
+  await expect(page.locator('#theme .moon')).toBeVisible();
+  await expect(page.locator('#theme .sun')).toBeHidden();
   await page.locator('#theme').click();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({width, height: 800});
@@ -78,6 +87,8 @@ test('system theme and saved preference', async ({page}) => {
   }
   await page.goto('/privacy/');
   await expect(page.locator('html')).toHaveAttribute('data-active', 'dark');
+  await page.getByRole('link', {name: 'Back to home', exact: true}).click();
+  await expect(page).toHaveURL('/');
 });
 test('static links', async ({browser}) => {
   const page = await browser.newPage({javaScriptEnabled: false, baseURL: 'http://127.0.0.1:4338'});
@@ -108,10 +119,13 @@ test('static links', async ({browser}) => {
   }
   await page.close();
 });
-test('Scroll plays the opening sequence on mobile before reaching the playground', async ({page, browserName}) => {
+test('Explore plays the opening sequence on mobile before reaching the playground', async ({page, browserName}) => {
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('/');
-  await page.getByRole('link', {name: /Scroll/}).click();
+  const explore = page.getByRole('link', {name: 'Explore the playground', exact: true});
+  await expect(page.locator('.opening a[href="#our-work"]')).toHaveCount(1);
+  await expect(explore.locator('svg[aria-hidden="true"]')).toBeVisible();
+  await explore.click();
   for (const index of [0, 1, 2]) {
     await page.waitForFunction(
       i => getComputedStyle(document.querySelectorAll('.beats span')[i]).opacity === '1',
@@ -133,8 +147,8 @@ test('Scroll plays the opening sequence on mobile before reaching the playground
 
 test('manual input stops the journey and reduced motion uses the direct link', async ({page}) => {
   await page.goto('/');
-  const scroll = page.locator('.rail a');
-  await scroll.click();
+  const explore = page.getByRole('link', {name: 'Explore the playground', exact: true});
+  await explore.click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(30);
   await page.keyboard.press('Escape');
   const stopped = await page.evaluate(() => scrollY);
@@ -143,7 +157,7 @@ test('manual input stops the journey and reduced motion uses the direct link', a
   expect(await page.evaluate(() => scrollY)).toBe(stopped);
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
-  await scroll.click();
+  await explore.click();
   await expect(page.locator('#version')).toBeInViewport({timeout: 1000});
   await expect(page.locator('video')).not.toHaveAttribute('src');
 });

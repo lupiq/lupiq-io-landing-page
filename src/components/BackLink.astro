@@ -1,0 +1,12 @@
+---
+import ArrowLeft from '@phosphor-icons/core/bold/arrow-left-bold.svg';
+
+interface Props {
+  href: string;
+}
+---
+
+<a href={Astro.props.href}>
+  <ArrowLeft width="1em" height="1em" aria-hidden="true" style="vertical-align: -0.125em" />
+  <slot />
+</a>

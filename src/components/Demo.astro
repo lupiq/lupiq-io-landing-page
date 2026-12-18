@@ -1,4 +1,9 @@
 ---
+import ArrowCounterClockwise from '@phosphor-icons/core/bold/arrow-counter-clockwise-bold.svg';
+import ArrowRight from '@phosphor-icons/core/bold/arrow-right-bold.svg';
+import GitCommit from '@phosphor-icons/core/bold/git-commit-bold.svg';
+import GitPullRequest from '@phosphor-icons/core/bold/git-pull-request-bold.svg';
+
 const examples = [
   {type: 'fix:', message: 'fix: Handle empty searches'},
   {type: 'feat:', message: 'feat(search): Filter results by date'},
@@ -12,7 +17,7 @@ const examples = [
     <div class="demo-heading">
       <label for="message">Commit message</label>
       <button id="reset" type="button">
-        Reset ↺
+        Reset <ArrowCounterClockwise width="1em" height="1em" aria-hidden="true" />
       </button>
     </div>
     <p id="instructions">
@@ -39,10 +44,7 @@ const examples = [
     </div>
     <div class="actions">
       <button class="pill primary" type="submit">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M2 12h5m10 0h5" />
-          <circle cx="12" cy="12" r="5" />
-        </svg>
+        <GitCommit width="20" height="20" aria-hidden="true" />
         Commit to main
       </button>
       <span>Local demo</span>
@@ -50,12 +52,7 @@ const examples = [
   </form>
   <section class="review" aria-labelledby="request-title">
     <div class="demo-heading">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="6" cy="5" r="2.5" />
-        <circle cx="6" cy="19" r="2.5" />
-        <circle cx="18" cy="19" r="2.5" />
-        <path d="M6 8v8m12 0v-5a6 6 0 0 0-6-6m3-3-3 3 3 3" />
-      </svg>
+      <GitPullRequest width="20" height="20" aria-hidden="true" />
       <h3 id="request-title" tabindex="-1">
         Release merge request
       </h3>
@@ -63,7 +60,12 @@ const examples = [
     </div>
     <div role="status" aria-atomic="true">
       <div class="versions">
-        <span id="base"></span>
+        <span>
+          <span id="base"></span>
+          <span id="comparison" hidden>
+            <ArrowRight width="1em" height="1em" aria-hidden="true" />
+          </span>
+        </span>
         <strong id="version"></strong>
       </div>
       <p id="reason"></p>
@@ -91,6 +93,7 @@ const examples = [
   const state = demo.querySelector('#state')!;
   const title = demo.querySelector<HTMLElement>('#request-title')!;
   const base = demo.querySelector('#base')!;
+  const comparison = demo.querySelector<HTMLElement>('#comparison')!;
   const version = demo.querySelector('#version')!;
   const reason = demo.querySelector('#reason')!;
   const changes = demo.querySelector('#changes')!;
@@ -108,7 +111,8 @@ const examples = [
     notes.hidden = true;
     title.textContent = 'Release merge request';
     state.textContent = next ? `Open !${request}` : 'Waiting';
-    base.textContent = next ? `v${released} →` : 'Last release';
+    base.textContent = next ? `v${released}` : 'Last release';
+    comparison.hidden = !next;
     version.textContent = `v${next?.version ?? released}`;
     const count = commits.length;
     const summary = count === 1 ? '1 commit' : `${count} commits`;
@@ -185,6 +189,7 @@ const examples = [
     title.textContent = 'Changelog';
     state.textContent = `Merged !${request}`;
     base.textContent = 'Published';
+    comparison.hidden = true;
     reason.textContent = `The next commit starts a new release from v${released}.`;
     commits.length = 0;
     request++;
@@ -260,17 +265,11 @@ const examples = [
     margin: 0;
     letter-spacing: -0.02em;
   }
-  svg {
-    width: 1.25rem;
-    height: 1.25rem;
-    flex: none;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  #comparison svg,
+  #reset svg {
+    vertical-align: -0.125em;
   }
-  .demo-heading svg,
+  .demo-heading > svg,
   #reset {
     color: var(--accent);
   }
@@ -443,7 +442,7 @@ const examples = [
     .examples button {
       padding: 0.22rem 0.37rem;
     }
-    .demo-heading svg {
+    .demo-heading > svg {
       display: none;
     }
     .actions {

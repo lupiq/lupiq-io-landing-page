@@ -1,6 +1,7 @@
 ---
 import {render, type CollectionEntry} from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import BackLink from '../../components/BackLink.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Posts from '../../components/Posts.astro';
@@ -27,7 +28,7 @@ const data = post?.data;
   <main id="main" class="wrap prose">
     {data && Content ? (
       <article>
-        <a href="/blog/">← All posts</a>
+        <BackLink href="/blog/">All posts</BackLink>
         <h1>{data.title}</h1>
         <p>
           {data.author} · {data.date.toISOString().slice(0, 10)} ·{' '}

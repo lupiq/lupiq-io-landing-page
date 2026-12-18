@@ -27,7 +27,7 @@ media.add('(prefers-reduced-motion:no-preference) and (min-height:560px)', () =>
     scrollTrigger: {trigger: '.opening', start: 'top top', end: 'bottom bottom', scrub: true},
   });
   track
-    .to('.intro,.rail', {autoAlpha: 0, y: -45, duration: 0.18}, 0)
+    .to('.intro', {autoAlpha: 0, y: -45, duration: 0.18}, 0)
     .to('.hero .glass', {scale: 3.5, duration: 0.35}, 0)
     .to('.hero .left', {xPercent: -52, duration: 0.35}, 0)
     .to('.hero .right', {xPercent: 52, duration: 0.35}, 0)
@@ -41,7 +41,7 @@ media.add('(prefers-reduced-motion:no-preference) and (min-height:560px)', () =>
   });
 
   const work = document.querySelector<HTMLElement>('#our-work')!;
-  const links = document.querySelectorAll<HTMLAnchorElement>('.opening a[href="#our-work"]');
+  const link = document.querySelector<HTMLAnchorElement>('.opening a[href="#our-work"]')!;
   let journey: gsap.core.Timeline | undefined;
   function stop() {
     journey?.kill();
@@ -74,7 +74,7 @@ media.add('(prefers-reduced-motion:no-preference) and (min-height:560px)', () =>
         ease: 'power2.out',
       });
   }
-  links.forEach(link => link.addEventListener('click', explore));
+  link.addEventListener('click', explore);
 
   gsap.from('.closing img', {
     xPercent: i => (i - 1) * 35,
@@ -85,7 +85,7 @@ media.add('(prefers-reduced-motion:no-preference) and (min-height:560px)', () =>
 
   return () => {
     stop();
-    links.forEach(link => link.removeEventListener('click', explore));
+    link.removeEventListener('click', explore);
     video.removeEventListener('loadedmetadata', seek);
     video.removeEventListener('seeked', seek);
     video.removeAttribute('src');
