@@ -21,12 +21,12 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "0.4.7",
-    "@astrojs/sitemap": "3.7.4",
+    "@astrojs/markdown-satteri": "0.4.10",
+    "@astrojs/sitemap": "3.7.8",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource/questrial": "^5.3.1",
     "@phosphor-icons/core": "^2.1.1",
-    "astro": "7.4.7",
+    "astro": "7.4.14",
     "gsap": "^3.15.1"
   },
   "devDependencies": {
@@ -40,7 +40,7 @@
     "eslint-plugin-astro": "latest",
     "eslint-plugin-jsx-a11y": "latest",
     "husky": "9.1.7",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-organize-imports": "4.3.0",
