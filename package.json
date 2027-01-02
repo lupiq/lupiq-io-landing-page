@@ -21,12 +21,12 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "0.4.7",
+    "@astrojs/markdown-satteri": "0.5.1",
     "@astrojs/sitemap": "3.7.4",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource/questrial": "^5.3.1",
     "@phosphor-icons/core": "^2.1.1",
-    "astro": "7.4.7",
+    "astro": "7.5.5",
     "gsap": "^3.15.1"
   },
   "devDependencies": {
